@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Respiratore portatile</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS: Palette colori focalizzata sui toni del blu/azzurro per il massimo relax */
+        @keyframes coloriPace {
+            0%   { background-color: #E3F2FD; } 
+            25%  { background-color: #BBDEFB; } 
+            50%  { background-color: #B3E5FC; } 
+            75%  { background-color: #81D4FA; } 
+            100% { background-color: #E0F7FA; } 
+        }
+
+        body {
+            animation: coloriPace 60s infinite alternate ease-in-out;
+            font-family: 'Quicksand', sans-serif;
+            color: #455A64;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+            
+            /* OTTIMIZZAZIONE MOBILE: Nasconde lo sbordo laterale ma permette lo scroll in basso */
+            overflow-x: hidden; 
+            overflow-y: auto;
+            position: relative; 
+        }
+
+        /* --- STILI DELLE 24 NUVOLE --- */
+        #sfondo-nuvole {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; 
+            pointer-events: none; 
+        }
+
+        .nuvola-wrapper {
+            position: absolute;
+            animation-iteration-count: infinite; 
+        }
+
+        .n1  { top: 5%;   animation-duration: 40s;  animation-delay: -5s;   transform: scale(0.7); opacity: 0.6; }
+        .n2  { top: 15%;  animation-duration: 85s;  animation-delay: -25s;  transform: scale(1.1); opacity: 0.4; }
+        .n3  { top: 25%;  animation-duration: 35s;  animation-delay: -10s;  transform: scale(0.5); opacity: 0.7; }
+        .n4  { top: 35%;  animation-duration: 120s; animation-delay: -40s;  transform: scale(0.9); opacity: 0.3; }
+        .n5  { top: 45%;  animation-duration: 55s;  animation-delay: -20s;  transform: scale(1.3); opacity: 0.3; }
+        .n6  { top: 55%;  animation-duration: 38s;  animation-delay: -35s;  transform: scale(0.8); opacity: 0.6; }
+        .n7  { top: 65%;  animation-duration: 90s;  animation-delay: -15s;  transform: scale(1.2); opacity: 0.4; }
+        .n8  { top: 75%;  animation-duration: 42s;  animation-delay: -30s;  transform: scale(0.6); opacity: 0.7; }
+        .n9  { top: 85%;  animation-duration: 105s; animation-delay: -50s;  transform: scale(1.0); opacity: 0.5; }
+        .n10 { top: 10%;  animation-duration: 48s;  animation-delay: -33s;  transform: scale(0.9); opacity: 0.4; }
+        .n11 { top: 80%;  animation-duration: 37s;  animation-delay: -8s;   transform: scale(1.4); opacity: 0.2; }
+        .n12 { top: 90%;  animation-duration: 110s; animation-delay: -45s;  transform: scale(0.7); opacity: 0.6; }
+        .n13 { top: 8%;   animation-duration: 95s;  animation-delay: -70s;  transform: scale(1.2); opacity: 0.3; }
+        .n14 { top: 22%;  animation-duration: 30s;  animation-delay: -12s;  transform: scale(0.6); opacity: 0.8; }
+        .n15 { top: 32%;  animation-duration: 75s;  animation-delay: -90s;  transform: scale(1.0); opacity: 0.5; }
+        .n16 { top: 42%;  animation-duration: 44s;  animation-delay: -2s;   transform: scale(0.8); opacity: 0.6; }
+        .n17 { top: 52%;  animation-duration: 130s; animation-delay: -60s;  transform: scale(1.5); opacity: 0.2; }
+        .n18 { top: 62%;  animation-duration: 52s;  animation-delay: -80s;  transform: scale(0.7); opacity: 0.7; }
+        .n19 { top: 72%;  animation-duration: 88s;  animation-delay: -22s;  transform: scale(1.1); opacity: 0.4; }
+        .n20 { top: 82%;  animation-duration: 33s;  animation-delay: -18s;  transform: scale(0.5); opacity: 0.8; }
+        .n21 { top: 92%;  animation-duration: 115s; animation-delay: -55s;  transform: scale(1.3); opacity: 0.3; }
+        .n22 { top: 18%;  animation-duration: 62s;  animation-delay: -42s;  transform: scale(0.9); opacity: 0.5; }
+        .n23 { top: 48%;  animation-duration: 28s;  animation-delay: -5s;   transform: scale(0.6); opacity: 0.7; }
+        .n24 { top: 78%;  animation-duration: 98s;  animation-delay: -100s; transform: scale(1.2); opacity: 0.3; }
+
+        @keyframes movLineare { 0% {left: -20%;} 100% {left: 120%;} }
+        @keyframes movPausa { 
+            0% {left: -20%;} 
+            45% {left: 45%;} 
+            55% {left: 48%;} 
+            100% {left: 120%;} 
+        }
+
+        .mov-lineare { animation-name: movLineare; animation-timing-function: linear; }
+        .mov-pausa   { animation-name: movPausa;   animation-timing-function: ease-in-out; }
+        .mov-fluido  { animation-name: movLineare; animation-timing-function: ease-in-out; }
+
+        .nuvola {
+            background: #ffffff;
+            border-radius: 50px;
+            position: relative;
+            transition: transform 3s ease-in-out; 
+            transform-origin: center;
+        }
+        .nuvola:before, .nuvola:after {
+            content: ''; background: #ffffff; position: absolute; border-radius: 50%;
+        }
+
+        .forma1 { width: 120px; height: 40px; }
+        .forma1:before { width: 60px; height: 60px; top: -25px; left: 15px; }
+        .forma1:after { width: 45px; height: 45px; top: -15px; right: 15px; }
+
+        .forma2 { width: 140px; height: 35px; }
+        .forma2:before { width: 70px; height: 70px; top: -30px; left: 20px; }
+        .forma2:after { width: 50px; height: 50px; top: -15px; right: 10px; }
+
+        .forma3 { width: 100px; height: 45px; }
+        .forma3:before { width: 50px; height: 50px; top: -25px; left: 10px; }
+        .forma3:after { width: 65px; height: 65px; top: -35px; right: 15px; }
+
+        /* --- STILI INTERFACCIA --- */
+        .titolo-app {
+            color: #004D40;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            margin-top: 10px;
+            transition: transform 3s ease-in-out; 
+            transform-origin: center;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.9); 
+            padding: 30px 20px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); 
+            max-width: 450px;
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 30px;
+            z-index: 10; 
+            transition: box-shadow 3s ease-in-out; 
+        }
+
+        .gruppo-bottoni {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        button {
+            background-color: #81D4FA; 
+            border: none;
+            padding: 14px 24px;
+            border-radius: 30px;
+            font-size: 16px;
+            color: #004D40;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 600;
+            font-family: 'Quicksand', sans-serif;
+            flex: 1; 
+            user-select: none; 
+            /* OTTIMIZZAZIONE MOBILE: Disabilita gli stili di default dei bottoni iOS */
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        button:hover { background-color: #4FC3F7; }
+        
+        #btn-interrompi {
+            background-color: #FFFFFF; 
+            color: #546E7A; 
+            border: 2px solid #B2EBF2; 
+            display: none; 
+            font-size: 14px; 
+            padding: 10px 20px;
+            flex: none; 
+            transition: background-color 0.3s, border-color 0.3s, transform 3s ease-in-out;
+            transform-origin: center;
+        }
+        #btn-interrompi:hover { 
+            background-color: #FAFAFA; 
+            border-color: #81D4FA; 
+        }
+
+        .controllo-velocita {
+            margin-bottom: 15px;
+            background-color: #F5F5F5;
+            padding: 12px;
+            border-radius: 15px;
+        }
+        .controllo-velocita label {
+            display: block;
+            margin-bottom: 5px; 
+            font-weight: 600;
+            color: #00796B;
+        }
+        
+        .suggerimento-velocita {
+            font-size: 13px;
+            color: #78909C; 
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-style: italic;
+        }
+
+        /* OTTIMIZZAZIONE MOBILE: Assicura che lo slider sia cross-browser */
+        input[type=range] { 
+            width: 100%; 
+            accent-color: #00796B; 
+            cursor: pointer; 
+            height: 15px; 
+        }
+
+        #cerchio-respiro {
+            width: 130px; 
+            height: 130px;
+            animation: coloriPace 60s infinite alternate ease-in-out; 
+            border-radius: 50%;
+            margin: 30px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1); 
+            transition: transform 3s ease-in-out, box-shadow 3s ease-in-out; 
+        }
+
+        #numero-lampeggiante {
+            font-size: 40px; 
+            font-weight: 700;
+            color: #004D40;
+            display: none; 
+        }
+        
+        #testo-mi-rilasso {
+            font-size: 24px;
+            font-weight: 700;
+            color: #004D40;
+            font-style: italic;
+            display: none; 
+        }
+
+        /* Animazione visiva perfetta e morbida per i numeri */
+        @keyframes lampeggiaPuntuale {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        #istruzioni-testo {
+            font-size: 18px;
+            min-height: 50px;
+            color: #00796B;
+            font-weight: 600;
+            transition: transform 3s ease-in-out; 
+            transform-origin: center;
+        }
+
+        .sezione-sfogo {
+            margin-top: 20px;
+            border-top: 1px solid #E0E0E0;
+            padding-top: 20px;
+        }
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 15px;
+            border: 2px solid #B2EBF2;
+            border-radius: 15px;
+            resize: none;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 15px;
+            box-sizing: border-box;
+            background-color: #FAFAFA;
+            /* OTTIMIZZAZIONE MOBILE: Evita zoom su iPhone quando si seleziona il testo */
+            font-size: 16px; 
+        }
+        textarea:focus { outline: none; border-color: #81D4FA; }
+        .nota-sicurezza { font-size: 12px; color: #9E9E9E; margin-top: 8px; font-style: italic; }
+
+        #timer-basso {
+            font-size: 15px;
+            font-weight: 600;
+            color: #546E7A;
+            margin-top: 20px; /* Sostituito auto con 20px per mobile */
+            padding-bottom: 40px;
+            opacity: 0.85;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="audio-ambiente" src="ambiente.wav" loop></audio>
+    <audio id="audio-click" src="click.wav"></audio>
+
+    <div id="sfondo-nuvole">
+        <div class="nuvola-wrapper n1 mov-lineare"><div class="nuvola forma1"></div></div>
+        <div class="nuvola-wrapper n2 mov-pausa"><div class="nuvola forma2"></div></div>
+        <div class="nuvola-wrapper n3 mov-fluido"><div class="nuvola forma3"></div></div>
+        <div class="nuvola-wrapper n4 mov-pausa"><div class="nuvola forma1"></div></div>
+        <div class="nuvola-wrapper n5 mov-lineare"><div class="nuvola forma2"></div></div>
+        <div class="nuvola-wrapper n6 mov-fluido"><div class="nuvola forma3"></div></div>
+        <div class="nuvola-wrapper n7 mov-pausa"><div class="nuvola forma1"></div></div>
+        <div class="nuvola-wrapper n8 mov-lineare"><div class="nuvola forma2"></div></div>
+        <div class="nuvola-wrapper n9 mov-fluido"><div class="nuvola forma3"></div></div>
+        <div class="nuvola-wrapper n10 mov-pausa"><div class="nuvola forma1"></div></div>
+        <div class="nuvola-wrapper n11 mov-lineare"><div class="nuvola forma2"></div></div>
+        <div class="nuvola-wrapper n12 mov-fluido"><div class="nuvola forma3"></div></div>
+        <div class="nuvola-wrapper n13 mov-pausa"><div class="nuvola forma2"></div></div>
+        <div class="nuvola-wrapper n14 mov-lineare"><div class="nuvola forma1"></div></div>
+        <div class="nuvola-wrapper n15 mov-fluido"><div class="nuvola forma3"></div></div>
+        <div class="nuvola-wrapper n16 mov-pausa"><div class="nuvola forma1"></div></div>
+        <div class="nuvola-wrapper n17 mov-lineare"><div class="nuvola forma2"></div></div>
+        <div class="nuvola-wrapper n18 mov-fluido"><div class="nuvola forma1"></div></div>
+        <div class="nuvola-wrapper n19 mov-pausa"><div class="nuvola forma3"></div></div>
+        <div class="nuvola-wrapper n20 mov-lineare"><div class="nuvola forma2"></div></div>
+        <div class="nuvola-wrapper n21 mov-fluido"><div class="nuvola forma1"></div></div>
+        <div class="nuvola-wrapper n22 mov-pausa"><div class="nuvola forma3"></div></div>
+        <div class="nuvola-wrapper n23 mov-lineare"><div class="nuvola forma2"></div></div>
+        <div class="nuvola-wrapper n24 mov-fluido"><div class="nuvola forma1"></div></div>
+    </div>
+
+    <div class="titolo-app" id="titolo-app">Respiratore portatile</div>
+
+    <div class="container" id="contenitore-centrale">
+        <div class="controllo-velocita" id="sezione-velocita">
+            <label for="barra-velocita">Velocità del respiro: <span id="testo-velocita">1x</span></label>
+            <p class="suggerimento-velocita">diminuisci la velocità se vuoi respirare in maniera più profonda</p>
+            <input type="range" id="barra-velocita" min="0.5" max="1" step="0.1" value="1" oninput="mostraValoreVelocita()">
+        </div>
+
+        <div id="istruzioni-testo">Imposta la velocità e premi Inizia</div>
+
+        <div id="cerchio-respiro">
+            <div id="numero-lampeggiante">1001</div>
+            <div id="testo-mi-rilasso">Mi rilasso</div>
+        </div>
+        
+        <div class="gruppo-bottoni">
+            <button onclick="avviaRespirazione()" id="btn-inizio">Inizia</button>
+            <button onclick="interrompiRespirazione()" id="btn-interrompi">Interrompi</button>
+        </div>
+
+        <div class="sezione-sfogo">
+            <textarea id="testo-sfogo" placeholder="Se ne senti il bisogno, scrivi qui i tuoi pensieri..."></textarea>
+            <p class="nota-sicurezza">🔒 Tutto ciò che scrivi è privato. Nulla viene salvato.</p>
+            <button onclick="svuotaSfogo()" style="background-color: #ECEFF1; color: #546E7A; padding: 10px 20px; font-size: 14px;">Lascia andare i pensieri</button>
+        </div>
+    </div>
+
+    <div id="timer-basso">Tempo rimanente: 60s</div>
+
+    <script>
+        const audioAmbiente = document.getElementById('audio-ambiente');
+        const audioClick = document.getElementById('audio-click');
+        
+        audioAmbiente.volume = 0.05; 
+        audioClick.volume = 0.3; 
+
+        function suonaClick() {
+            audioClick.currentTime = 0; 
+            audioClick.play();
+        }
+
+        let tempoRimanente = 60;
+        let intervalloGlobale;
+        let contatoreCiclo = 1;
+
+        function mostraValoreVelocita() {
+            let valore = document.getElementById('barra-velocita').value;
+            document.getElementById('testo-velocita').innerText = valore + "x";
+        }
+
+        function animaTesto(elemento) {
+            elemento.style.animation = 'none';
+            void elemento.offsetWidth; 
+            elemento.style.animation = 'lampeggiaPuntuale 0.8s ease-in-out forwards';
+        }
+
+        function aggiornaUI(cambiaFase) {
+            const cerchio = document.getElementById('cerchio-respiro');
+            const testo = document.getElementById('istruzioni-testo');
+            const numero = document.getElementById('numero-lampeggiante');
+            const miRilasso = document.getElementById('testo-mi-rilasso');
+            const titolo = document.getElementById('titolo-app');
+            const btnInterrompi = document.getElementById('btn-interrompi');
+            const contenitore = document.getElementById('contenitore-centrale'); 
+            const nuvole = document.querySelectorAll('.nuvola');
+
+            if (contatoreCiclo >= 1 && contatoreCiclo <= 3) {
+                numero.style.display = 'block';
+                miRilasso.style.display = 'none';
+                numero.innerText = 1000 + contatoreCiclo; 
+                animaTesto(numero); 
+                testo.innerHTML = "Inspira (gonfia la pancia)";
+                
+                if (cambiaFase) {
+                    cerchio.style.transform = 'scale(1.5)';
+                    cerchio.style.boxShadow = '0 20px 40px rgba(0,0,0,0.25)';
+                    titolo.style.transform = 'scale(1.15)';
+                    btnInterrompi.style.transform = 'scale(1.1)';
+                    testo.style.transform = 'scale(1.1)'; 
+                    contenitore.style.boxShadow = '0 15px 50px rgba(255, 255, 255, 0.9)';
+                    
+                    nuvole.forEach(nuvola => {
+                        nuvola.style.transform = 'scale(1.6)';
+                    });
+                }
+            } 
+            else if (contatoreCiclo >= 4 && contatoreCiclo <= 6) {
+                numero.style.display = 'block';
+                miRilasso.style.display = 'none';
+                numero.innerText = 1000 + contatoreCiclo; 
+                animaTesto(numero); 
+                testo.innerHTML = "Espira (sgonfia la pancia)";
+                
+                if (cambiaFase) {
+                    cerchio.style.transform = 'scale(1)';
+                    cerchio.style.boxShadow = '0 5px 15px rgba(0,0,0,0.1)';
+                    titolo.style.transform = 'scale(1)';
+                    btnInterrompi.style.transform = 'scale(1)';
+                    testo.style.transform = 'scale(1)';
+                    contenitore.style.boxShadow = '0 10px 30px rgba(0,0,0,0.05)';
+                    
+                    nuvole.forEach(nuvola => {
+                        nuvola.style.transform = 'scale(0.8)';
+                    });
+                }
+            } 
+            else if (contatoreCiclo === 7) {
+                numero.style.display = 'none'; 
+                miRilasso.style.display = 'block'; 
+                animaTesto(miRilasso); 
+                testo.innerHTML = "Espira (sgonfia la pancia)";
+            }
+        }
+
+        function avviaRespirazione() {
+            suonaClick(); 
+            audioAmbiente.play(); 
+
+            document.getElementById('btn-inizio').style.display = 'none';
+            document.getElementById('sezione-velocita').style.display = 'none';
+            document.getElementById('btn-interrompi').style.display = 'block';
+            
+            let velocitaAttuale = document.getElementById('barra-velocita').value;
+            let durataSingoloSecondo = 1000 / velocitaAttuale; 
+            let secondiAnimazioneCSS = (3000 / velocitaAttuale) / 1000;
+            let transizioneScale = `transform ${secondiAnimazioneCSS}s ease-in-out`;
+            
+            document.getElementById('cerchio-respiro').style.transition = `${transizioneScale}, box-shadow ${secondiAnimazioneCSS}s ease-in-out`;
+            document.getElementById('titolo-app').style.transition = transizioneScale;
+            document.getElementById('btn-interrompi').style.transition = `background-color 0.3s, border-color 0.3s, ${transizioneScale}`;
+            document.getElementById('istruzioni-testo').style.transition = transizioneScale;
+            document.getElementById('contenitore-centrale').style.transition = `box-shadow ${secondiAnimazioneCSS}s ease-in-out`;
+            
+            const nuvole = document.querySelectorAll('.nuvola');
+            nuvole.forEach(nuvola => {
+                nuvola.style.transition = transizioneScale;
+                nuvola.style.transform = 'scale(0.8)'; 
+            });
+
+            tempoRimanente = 60;
+            contatoreCiclo = 1;
+            document.getElementById('timer-basso').innerText = "Tempo rimanente: " + tempoRimanente + "s";
+            
+            aggiornaUI(true); 
+            
+            intervalloGlobale = setInterval(function() {
+                tempoRimanente--;
+                document.getElementById('timer-basso').innerText = "Tempo rimanente: " + tempoRimanente + "s";
+
+                if (tempoRimanente <= 0) {
+                    fineEsercizio("Ottimo lavoro, hai completato il ciclo!");
+                    return; 
+                }
+
+                contatoreCiclo++;
+                let cambiaFase = false; 
+
+                if (contatoreCiclo > 7) {
+                    contatoreCiclo = 1; 
+                }
+
+                if (contatoreCiclo === 1 || contatoreCiclo === 4) {
+                    cambiaFase = true; 
+                }
+
+                aggiornaUI(cambiaFase);
+
+            }, durataSingoloSecondo);
+        }
+
+        function interrompiRespirazione() {
+            suonaClick(); 
+            fineEsercizio("Respirazione interrotta. Riprendi quando ti senti pronto.");
+        }
+
+        function fineEsercizio(messaggio) {
+            clearInterval(intervalloGlobale); 
+            audioAmbiente.pause(); 
+            
+            document.getElementById('cerchio-respiro').style.transform = 'scale(1)';
+            document.getElementById('cerchio-respiro').style.boxShadow = '0 5px 15px rgba(0,0,0,0.1)';
+            document.getElementById('titolo-app').style.transform = 'scale(1)';
+            document.getElementById('btn-interrompi').style.transform = 'scale(1)';
+            document.getElementById('istruzioni-testo').style.transform = 'scale(1)';
+            document.getElementById('contenitore-centrale').style.boxShadow = '0 10px 30px rgba(0,0,0,0.05)';
+            
+            const nuvole = document.querySelectorAll('.nuvola');
+            nuvole.forEach(nuvola => {
+                nuvola.style.transform = 'scale(1)';
+            });
+            
+            document.getElementById('numero-lampeggiante').style.display = 'none';
+            document.getElementById('testo-mi-rilasso').style.display = 'none';
+            document.getElementById('istruzioni-testo').innerHTML = messaggio;
+            
+            document.getElementById('btn-inizio').style.display = 'block';
+            document.getElementById('btn-inizio').innerText = "Ricomincia";
+            document.getElementById('sezione-velocita').style.display = 'block';
+            document.getElementById('btn-interrompi').style.display = 'none';
+            
+            document.getElementById('timer-basso').innerText = "Tempo rimanente: 60s";
+        }
+
+        function svuotaSfogo() {
+            suonaClick(); 
+            document.getElementById('testo-sfogo').value = ''; 
+            alert("I tuoi pensieri sono stati lasciati andare. Hai fatto spazio.");
+        }
+    </script>
+
+</body>
+</html>
